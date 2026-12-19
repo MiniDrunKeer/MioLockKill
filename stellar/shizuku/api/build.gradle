@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'roro.stellar.shizuku'
+    defaultConfig {
+        consumerProguardFiles "consumer-rules.pro"
+    }
+    buildFeatures {
+        buildConfig false
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    kotlin {
+        jvmToolchain(21)
+    }
+}
+
+dependencies {
+    api project(':shizuku-aidl')   // ← 这里从 :aidl 改成 :shizuku-aidl
+
+    implementation serverLibs.androidxAnnotation
+}

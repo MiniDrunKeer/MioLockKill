@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>⚡ 介入 ⚡</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            width: 100vw; height: 100vh; overflow: hidden;
+            background: #000;
+            font-family: 'Inter', 'Courier New', sans-serif;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+            display: flex; justify-content: center; align-items: center;
+            cursor: crosshair;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+        canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; display: block; z-index: 1;
+        }
+
+        #exitBtn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 30;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 0, 64, 0.3);
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 300;
+            line-height: 44px;
+            text-align: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            border: 2px solid #ff0040;
+            box-shadow: 0 0 15px rgba(255, 0, 64, 0.5);
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        #exitBtn:hover {
+            background: rgba(255, 0, 64, 0.6);
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(255, 0, 64, 0.8);
+        }
+        #exitBtn:active {
+            transform: scale(0.9);
+            background: rgba(255, 0, 64, 0.8);
+        }
+
+        .flash {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 20;
+            background: white; pointer-events: none; opacity: 0;
+        }
+        .flash.active { animation: flashAnim 0.3s ease-out forwards; }
+        @keyframes flashAnim { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+        .shake {
+            animation: shakeAnim 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translate(0, 0) rotateX(0) rotateY(0); }
+            10% { transform: translate(-20px, -15px) rotateX(5deg) rotateY(-3deg); }
+            20% { transform: translate(20px, 18px) rotateX(-3deg) rotateY(5deg); }
+            30% { transform: translate(-15px, -12px) rotateX(3deg) rotateY(-2deg); }
+            40% { transform: translate(15px, 20px) rotateX(-5deg) rotateY(3deg); }
+            50% { transform: translate(-10px, -15px) rotateX(2deg) rotateY(-5deg); }
+            60% { transform: translate(18px, 12px) rotateX(-2deg) rotateY(2deg); }
+            70% { transform: translate(-12px, -18px) rotateX(5deg) rotateY(-3deg); }
+            80% { transform: translate(10px, 15px) rotateX(-3deg) rotateY(5deg); }
+            90% { transform: translate(-8px, -8px) rotateX(1deg) rotateY(-1deg); }
+        }
+
+        .final-text {
+            position: fixed;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+            width: 90%;
+            max-width: 600px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) translateZ(100px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+        }
+
+        .main {
+            font-size: clamp(2.5rem, 12vw, 6rem);
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            font-family: 'Arial Black', 'Inter', sans-serif;
+            opacity: 0;
+            transform: scale(0) rotate(-180deg) rotateX(-45deg);
+            word-break: keep-all;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            position: relative;
+            background: linear-gradient(45deg, #ff0040, #ff4080, #ff0040);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px #ff0040) drop-shadow(0 0 40px #ff0040) drop-shadow(0 0 60px #ff0040);
+            transform-style: preserve-3d;
+        }
+        .main.show {
+            animation: textExplode3D 1s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                       textFloat3D 3s ease-in-out infinite 1s;
+        }
+        @keyframes textExplode3D {
+            0% { opacity: 0; transform: scale(0) rotate(-180deg) rotateX(-90deg) translateZ(-200px); }
+            40% { opacity: 1; transform: scale(1.5) rotate(10deg) rotateX(20deg) translateZ(100px); }
+            60% { transform: scale(0.8) rotate(-5deg) rotateX(-10deg) translateZ(50px); }
+            80% { transform: scale(1.2) rotate(3deg) rotateX(5deg) translateZ(80px); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg) rotateX(0deg) translateZ(0px); }
+        }
+        @keyframes textFloat3D {
+            0%, 100% { transform: translateY(0) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1); }
+            25% { transform: translateY(-10px) rotateX(5deg) rotateY(3deg) translateZ(30px) scale(1.05); }
+            50% { transform: translateY(0) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1); }
+            75% { transform: translateY(10px) rotateX(-5deg) rotateY(-3deg) translateZ(-20px) scale(0.95); }
+        }
+        
+        .mode-delete .main { 
+            background: linear-gradient(45deg, #ff0040, #ff4080, #ff0040);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px #ff0040) drop-shadow(0 0 40px #ff0040) drop-shadow(0 0 60px #ff0040);
+        }
+        .mode-disable .main { 
+            background: linear-gradient(45deg, #ff6600, #ff9933, #ff6600);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px #ff6600) drop-shadow(0 0 40px #ff6600) drop-shadow(0 0 60px #ff6600);
+        }
+        .mode-full .main { 
+            background: linear-gradient(45deg, #00ff88, #33ffaa, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px #00ff88) drop-shadow(0 0 40px #00ff88) drop-shadow(0 0 60px #00ff88);
+        }
+
+        .extra {
+            font-size: clamp(0.8rem, 2vw, 1.5rem);
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            margin-bottom: 0.5em;
+            opacity: 0;
+            color: #ffffff;
+            text-shadow: 0 0 15px #ff0040, 0 0 30px #ff0040;
+            white-space: nowrap;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border: 2px solid #ff0040;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,0,64,0.3);
+        }
+        .extra.show {
+            animation: extraSlide3D 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes extraSlide3D {
+            0% { opacity: 0; transform: translateY(50px) rotateX(45deg) translateZ(-100px); }
+            100% { opacity: 1; transform: translateY(0) rotateX(0deg) translateZ(0px); }
+        }
+
+        .sub {
+            font-size: clamp(0.6rem, 1.5vw, 1rem);
+            font-weight: 500;
+            letter-spacing: 0.4em;
+            opacity: 0;
+            margin-top: 0.3em;
+            color: #ffffff;
+            text-shadow: 0 0 10px #ffffff;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 15px;
+            border-radius: 5px;
+            transform-style: preserve-3d;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .sub.show {
+            animation: subFade3D 1s ease-out forwards 1.5s;
+        }
+        @keyframes subFade3D {
+            0% { opacity: 0; transform: translateZ(-50px) scale(0.8); }
+            100% { opacity: 0.8; transform: translateZ(0px) scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            .main { font-size: clamp(2rem, 10vw, 3.5rem); }
+            .extra { font-size: clamp(0.7rem, 2.5vw, 1rem); padding: 6px 12px; }
+            .sub { font-size: clamp(0.5rem, 2vw, 0.8rem); }
+            #exitBtn { top: 12px; right: 12px; width: 38px; height: 38px; font-size: 18px; line-height: 38px; }
+        }
+    </style>
+</head>
+<body>
+    <button id="exitBtn" aria-label="关闭">✕</button>
+    <div class="flash" id="flash"></div>
+    <canvas id="canvas"></canvas>
+
+    <div class="final-text" id="finalText">
+        <div class="extra" id="extraText">⚡ 澪御介入 ⚡</div>
+        <span class="main" id="mainText">已拦截</span>
+        <span class="sub" id="subText">● INTERCEPTED ●</span>
+    </div>
+
+    <script>
+        (function() {
+            // 退出按钮
+            const exitBtn = document.getElementById('exitBtn');
+            
+            // 修改 closePage 函数
+function closePage() {
+    // 调用Android接口
+    if (window.AndroidWebView && typeof window.AndroidWebView.finishActivity === 'function') {
+        window.AndroidWebView.finishActivity();
+    } else if (window.AndroidWebView && typeof window.AndroidWebView.closePage === 'function') {
+        window.AndroidWebView.closePage();
+    } else {
+        console.log('无法关闭');
+    }
+}
+            
+            exitBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                closePage();
+            });
+            
+            exitBtn.addEventListener('touchstart', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                closePage();
+            }, { passive: false });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const mode = urlParams.get('type') || 'delete';
+            const configs = {
+                delete: { color: '#ff0040', text: '已拦截', sub: '● INTERCEPTED ●' },
+                disable: { color: '#ff6600', text: '已禁用', sub: '● DISABLED ●' },
+                full: { color: '#00ff88', text: '已拦截', sub: '● INTERCEPTED ●' }
+            };
+            const cfg = configs[mode] || configs.delete;
+            document.body.className = 'mode-' + mode;
+            document.getElementById('mainText').textContent = cfg.text;
+            document.getElementById('subText').textContent = cfg.sub;
+
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d', { alpha: false });
+            
+            let W, H;
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            // 粒子系统
+            const particles = [];
+            const stars = [];
+            const backgroundShapes = [];
+            const MAX_PARTICLES = 400;
+            const MAX_BACKGROUND_SHAPES = 50;
+            
+            // 红白颜色
+            const redColor = '#ff0040';
+            const whiteColor = '#ffffff';
+            
+            // 背景几何图形（红白两色）
+            function createBackgroundShape() {
+                if (backgroundShapes.length >= MAX_BACKGROUND_SHAPES) return;
+                
+                backgroundShapes.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    size: 20 + Math.random() * 60,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.02,
+                    color: Math.random() > 0.5 ? redColor : whiteColor,
+                    opacity: 0.1 + Math.random() * 0.3,
+                    type: ['circle', 'square', 'triangle', 'hexagon', 'diamond'][Math.floor(Math.random() * 5)],
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5
+                });
+            }
+            
+            function drawBackgroundShape(shape) {
+                ctx.save();
+                ctx.globalAlpha = shape.opacity;
+                ctx.fillStyle = shape.color;
+                ctx.translate(shape.x, shape.y);
+                ctx.rotate(shape.rotation);
+                
+                const s = shape.size;
+                
+                switch(shape.type) {
+                    case 'circle':
+                        ctx.beginPath();
+                        ctx.arc(0, 0, s/2, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                    case 'square':
+                        ctx.fillRect(-s/2, -s/2, s, s);
+                        break;
+                    case 'triangle':
+                        ctx.beginPath();
+                        ctx.moveTo(0, -s/2);
+                        ctx.lineTo(s/2, s/2);
+                        ctx.lineTo(-s/2, s/2);
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                    case 'hexagon':
+                        ctx.beginPath();
+                        for (let i = 0; i < 6; i++) {
+                            const angle = i * Math.PI / 3;
+                            const x = Math.cos(angle) * s/2;
+                            const y = Math.sin(angle) * s/2;
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                    case 'diamond':
+                        ctx.beginPath();
+                        ctx.moveTo(0, -s/2);
+                        ctx.lineTo(s/2, 0);
+                        ctx.lineTo(0, s/2);
+                        ctx.lineTo(-s/2, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                }
+                
+                ctx.restore();
+            }
+            
+            // 3D投影函数
+            function project3D(x, y, z) {
+                const perspective = 1000;
+                const scale = perspective / (perspective + z);
+                return {
+                    x: x * scale + W / 2,
+                    y: y * scale + H / 2,
+                    scale: scale
+                };
+            }
+            
+            function createParticle(x, y, z, vx, vy, vz, life, size, color, shape) {
+                if (particles.length >= MAX_PARTICLES) return;
+                
+                particles.push({
+                    x, y, z, vx, vy, vz,
+                    life, maxLife: life,
+                    size, color,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.3,
+                    shape: shape || 'circle'
+                });
+            }
+            
+            function createStar(x, y, z, size, color, speed) {
+                stars.push({
+                    x, y, z, size, color,
+                    angle: Math.random() * Math.PI * 2,
+                    rotationSpeed: speed || 0.02,
+                    orbitRadius: size * 3,
+                    orbitAngle: Math.random() * Math.PI * 2,
+                    orbitSpeed: 0.01
+                });
+            }
+            
+            function drawStar(ctx, x, y, size, rotation, color, lineWidth) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth || 2;
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 10;
+                
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * 4 * Math.PI / 5) - Math.PI / 2;
+                    const x1 = Math.cos(angle) * size;
+                    const y1 = Math.sin(angle) * size;
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x1, y1);
+                    } else {
+                        ctx.lineTo(x1, y1);
+                    }
+                    
+                    const innerAngle = angle + Math.PI / 5;
+                    const x2 = Math.cos(innerAngle) * size * 0.4;
+                    const y2 = Math.sin(innerAngle) * size * 0.4;
+                    ctx.lineTo(x2, y2);
+                }
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+            }
+            
+            // 大五角星
+            const bigStar = {
+                rotation: 0,
+                rotationSpeed: 0.008,
+                size: Math.min(W, H) * 0.45
+            };
+            
+            // 全屏均匀分布的3D爆炸（红白两色）
+            function fullScreenExplosion3D(count) {
+                for (let i = 0; i < count; i++) {
+                    const x = (Math.random() - 0.5) * W * 2;
+                    const y = (Math.random() - 0.5) * H * 2;
+                    const z = (Math.random() - 0.5) * 500;
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 5 + Math.random() * 25;
+                    const vx = Math.cos(angle) * speed;
+                    const vy = Math.sin(angle) * speed;
+                    const vz = (Math.random() - 0.5) * 10;
+                    
+                    const life = 1 + Math.random() * 2;
+                    const size = 2 + Math.random() * 8;
+                    const shapes = ['circle', 'square', 'triangle', 'star'];
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    const color = Math.random() > 0.5 ? redColor : whiteColor;
+                    
+                    createParticle(x, y, z, vx, vy, vz, life, size, color, shape);
+                }
+            }
+            
+            // 点击爆炸（红白两色）
+            function clickExplosion3D(x, y, count) {
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 8 + Math.random() * 30;
+                    const vx = Math.cos(angle) * speed;
+                    const vy = Math.sin(angle) * speed;
+                    const vz = (Math.random() - 0.5) * 20;
+                    
+                    const life = 1 + Math.random() * 1.5;
+                    const size = 3 + Math.random() * 10;
+                    const shapes = ['circle', 'square', 'triangle', 'star'];
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    const color = Math.random() > 0.5 ? redColor : whiteColor;
+                    
+                    createParticle(x - W/2, y - H/2, 0, vx, vy, vz, life, size, color, shape);
+                }
+                
+                for (let i = 0; i < 5; i++) {
+                    const color = Math.random() > 0.5 ? redColor : whiteColor;
+                    createStar(x - W/2, y - H/2, 0, 10 + Math.random() * 20, color, 0.03 + Math.random() * 0.02);
+                }
+            }
+            
+            // 对角线粒子流（红白两色）
+            function diagonalStream3D(count) {
+                for (let i = 0; i < count; i++) {
+                    const t = Math.random();
+                    const x = (t - 0.5) * W * 2;
+                    const y = (t - 0.5) * H * 2;
+                    const z = (Math.random() - 0.5) * 300;
+                    
+                    const angle = Math.PI / 4;
+                    const speed = 10 + Math.random() * 20;
+                    const vx = Math.cos(angle) * speed;
+                    const vy = Math.sin(angle) * speed;
+                    const vz = (Math.random() - 0.5) * 5;
+                    
+                    const life = 0.5 + Math.random() * 1;
+                    const size = 1 + Math.random() * 3;
+                    const color = Math.random() > 0.5 ? redColor : whiteColor;
+                    
+                    createParticle(x, y, z, vx, vy, vz, life, size, color, 'line');
+                }
+            }
+
+            let lastTime = 0;
+            
+            function animate(time) {
+                requestAnimationFrame(animate);
+                
+                const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0.016;
+                lastTime = time;
+                
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                ctx.fillRect(0, 0, W, H);
+                
+                // 更新和绘制背景几何图形
+                for (let i = backgroundShapes.length - 1; i >= 0; i--) {
+                    const shape = backgroundShapes[i];
+                    shape.x += shape.vx;
+                    shape.y += shape.vy;
+                    shape.rotation += shape.rotSpeed;
+                    
+                    if (shape.x < -100 || shape.x > W + 100 || shape.y < -100 || shape.y > H + 100) {
+                        backgroundShapes.splice(i, 1);
+                        continue;
+                    }
+                    
+                    drawBackgroundShape(shape);
+                }
+                
+                // 随机生成新的背景图形
+                if (Math.random() < 0.02 && backgroundShapes.length < MAX_BACKGROUND_SHAPES) {
+                    createBackgroundShape();
+                }
+                
+                // 更新大五角星尺寸（响应式）
+                bigStar.size = Math.min(W, H) * 0.45;
+                
+                // 绘制大五角星（旋转）
+                bigStar.rotation += bigStar.rotationSpeed;
+                drawStar(ctx, W/2, H/2, bigStar.size, bigStar.rotation, redColor, 4);
+                
+                // 在大五角星中间绘制文字（不旋转）
+                ctx.save();
+                ctx.fillStyle = redColor;
+                ctx.font = 'bold 48px "Arial Black", "Inter", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = redColor;
+                ctx.shadowBlur = 30;
+                ctx.fillText('澪御', W/2, H/2);
+                ctx.restore();
+                
+                // 更新和绘制3D粒子
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    
+                    p.x += p.vx * dt * 10;
+                    p.y += p.vy * dt * 10;
+                    p.z += p.vz * dt * 10;
+                    p.vy += 2 * dt;
+                    p.life -= dt;
+                    p.rotation += p.rotSpeed * dt;
+                    
+                    if (p.life <= 0 || Math.abs(p.x) > W * 2 || Math.abs(p.y) > H * 2 || Math.abs(p.z) > 500) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    
+                    const projected = project3D(p.x, p.y, p.z);
+                    
+                    const alpha = Math.max(0, p.life / p.maxLife);
+                    
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.translate(projected.x, projected.y);
+                    ctx.rotate(p.rotation);
+                    
+                    const s = p.size * (0.5 + 0.5 * alpha) * projected.scale;
+                    
+                    if (p.shape === 'circle') {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, s, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (p.shape === 'square') {
+                        ctx.fillRect(-s, -s, s * 2, s * 2);
+                    } else if (p.shape === 'triangle') {
+                        ctx.beginPath();
+                        ctx.moveTo(s, 0);
+                        ctx.lineTo(-s, s);
+                        ctx.lineTo(-s, -s);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else if (p.shape === 'star') {
+                        drawStar(ctx, 0, 0, s, p.rotation, p.color, 2);
+                    } else if (p.shape === 'line') {
+                        ctx.fillRect(-s * 2, -s/2, s * 4, s);
+                    }
+                    
+                    ctx.restore();
+                }
+                
+                // 绘制3D五角星（小星星）
+                for (let i = stars.length - 1; i >= 0; i--) {
+                    const star = stars[i];
+                    star.angle += star.rotationSpeed * dt * 60;
+                    star.orbitAngle += star.orbitSpeed * dt * 60;
+                    
+                    if (star.angle > Math.PI * 4) {
+                        stars.splice(i, 1);
+                        continue;
+                    }
+                    
+                    const orbitX = star.x + Math.cos(star.orbitAngle) * star.orbitRadius;
+                    const orbitY = star.y + Math.sin(star.orbitAngle) * star.orbitRadius;
+                    const projected = project3D(orbitX, orbitY, star.z);
+                    
+                    drawStar(ctx, projected.x, projected.y, star.size * projected.scale, star.angle, star.color, 2);
+                }
+                
+                ctx.globalAlpha = 1;
+            }
+            
+            requestAnimationFrame(animate);
+
+            const t = (fn, delay) => setTimeout(fn, delay);
+            
+            // 初始化背景几何图形
+            for (let i = 0; i < 20; i++) {
+                createBackgroundShape();
+            }
+            
+            // 初始特效
+            t(() => {
+                document.getElementById('flash').classList.add('active');
+                document.body.classList.add('shake');
+                fullScreenExplosion3D(150);
+                fullScreenExplosion3D(80);
+                diagonalStream3D(50);
+                t(() => document.body.classList.remove('shake'), 500);
+            }, 0);
+            
+            // 持续旋转小五角星
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const x = Math.cos(angle) * 150;
+                const y = Math.sin(angle) * 150;
+                const z = (Math.random() - 0.5) * 200;
+                const color = Math.random() > 0.5 ? redColor : whiteColor;
+                createStar(x, y, z, 8 + Math.random() * 8, color, 0.02);
+            }
+            
+            // 文字显示
+            t(() => {
+                document.getElementById('extraText').classList.add('show');
+            }, 400);
+            
+            t(() => {
+                document.getElementById('mainText').classList.add('show');
+                document.getElementById('subText').classList.add('show');
+                fullScreenExplosion3D(100);
+                diagonalStream3D(40);
+            }, 1200);
+            
+            // 点击互动（排除退出按钮）
+            canvas.addEventListener('click', (e) => {
+                if (e.target === exitBtn) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                clickExplosion3D(x, y, 80);
+                clickExplosion3D(x, y, 30);
+                
+                document.body.classList.add('shake');
+                setTimeout(() => document.body.classList.remove('shake'), 300);
+            });
+            
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.target === exitBtn) return;
+                
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                const x = touch.clientX - rect.left;
+                const y = touch.clientY - rect.top;
+                
+                clickExplosion3D(x, y, 60);
+                clickExplosion3D(x, y, 20);
+                
+                document.body.classList.add('shake');
+                setTimeout(() => document.body.classList.remove('shake'), 300);
+            }, { passive: false });
+
+        })();
+    </script>
+</body>
+</html>

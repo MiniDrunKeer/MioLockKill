@@ -1,0 +1,65 @@
+package mio.lock.kill.core.protect
+
+import android.util.Base64
+
+/** asset "quarantine_pro.sh" çåå®¹ï¼base64ï¼ï¼é¿åè¿è¡æ¶è¯» asset åºéã */
+internal object ProtectQuarantineGen {
+    const val ASSET = "quarantine_pro.sh"
+
+    private const val DATA = """
+        IyEvc3lzdGVtL2Jpbi9zaAojIE1pb0xvY2tLaWxsIOmalOemu+WMuuWuiOaKpCB2NgojCiMg5q+P
+        IDEg56eS5omr5LiA6YGN5ZCN5Y2V77yaCiMgICAtIOW3suWGu+e7k+eahOi3s+i/h++8iOS4jeiu
+        oeaVsO+8iQojICAgLSDlj5HnjrDooqvop6Plhrsg4oaSIOeri+WIuyBmb3JjZS1zdG9wICsg6YeN
+        5paw5Ya757uT77yM5bm25oqK6K+l5YyF55qEIuino+WGu+asoeaVsCIrMQojICAgLSDop6Plhrvm
+        rKHmlbDotoXov4cgTUFYX0JSRUFL77yI6buY6K6kIDXvvInihpIg5bm/5pKtIFJFTEVBU0VfTElN
+        SVTvvIxBcHAg5L6n5by65Yi25Yig6ZmkCiMKUEtHPSJfX1BLR19fIgpGTEFHPSJfX0ZMQUdfXyIK
+        TE9HPSJfX0xPR19fIgpSVU49Il9fUlVOX18iCkxJU1Q9Il9fTElTVF9fIgpQSURGSUxFPSJfX1BJ
+        RF9fIgpMT0NLPSJfX0xPQ0tfXyIKQ09VTlRESVI9Il9fQ09VTlRESVJfXyIKTUFYX0JSRUFLPV9f
+        TUFYQlJFQUtfXwoKbG9nbGluZSgpIHsKICAgIGVjaG8gIlskKGRhdGUgJyslbS0lZCAlSDolTTol
+        UycpXSAkKiIgPj4gIiRMT0ciIDI+L2Rldi9udWxsCn0KCmlmIFsgLWYgIiRMT0NLIiBdOyB0aGVu
+        CiAgICBPTEQ9JChjYXQgIiRMT0NLIiAyPi9kZXYvbnVsbCkKICAgIGlmIFsgLW4gIiRPTEQiIF0g
+        JiYga2lsbCAtMCAiJE9MRCIgMj4vZGV2L251bGw7IHRoZW4KICAgICAgICBsb2dsaW5lICJhbm90
+        aGVyIGluc3RhbmNlIGFsaXZlIChwaWQ9JE9MRCksIGV4aXQiCiAgICAgICAgZXhpdCAwCiAgICBm
+        aQpmaQplY2hvICQkID4gIiRMT0NLIiAyPi9kZXYvbnVsbAplY2hvICQkID4gIiRQSURGSUxFIiAy
+        Pi9kZXYvbnVsbAp0cmFwICdybSAtZiAiJExPQ0siIDI+L2Rldi9udWxsJyBFWElUIElOVCBURVJN
+        CgpbIC1mICIkRkxBRyIgXSB8fCB7IGxvZ2xpbmUgIm5vIGZsYWcsIGV4aXQiOyBleGl0IDA7IH0K
+        bWtkaXIgLXAgIiRDT1VOVERJUiIgMj4vZGV2L251bGwKCmxvZ2xpbmUgInF1YXJhbnRpbmUgdjYg
+        c3RhcnQgcGlkPSQkIG1heGJyZWFrPSRNQVhfQlJFQUsiCgp3aGlsZSBbIC1mICIkRkxBRyIgXTsg
+        ZG8KICAgIGlmIFsgISAtZiAiJExJU1QiIF07IHRoZW4KICAgICAgICBzbGVlcCAyCiAgICAgICAg
+        Y29udGludWUKICAgIGZpCgogICAgd2hpbGUgSUZTPSByZWFkIC1yIGFwcDsgZG8KICAgICAgICBb
+        IC16ICIkYXBwIiBdICYmIGNvbnRpbnVlCiAgICAgICAgY2FzZSAiJGFwcCIgaW4gXCMqKSBjb250
+        aW51ZSA7OyBlc2FjCgogICAgICAgIFNUPSQoZHVtcHN5cyBwYWNrYWdlICIkYXBwIiAyPi9kZXYv
+        bnVsbCB8IGdyZXAgLW0xICJlbmFibGVkPSIpCiAgICAgICAgWyAteiAiJFNUIiBdICYmIGNvbnRp
+        bnVlCgogICAgICAgIGNhc2UgIiRTVCIgaW4KICAgICAgICAgICAgKmVuYWJsZWQ9ZmFsc2UqfCpl
+        bmFibGVkPTIqfCplbmFibGVkPTMqKQogICAgICAgICAgICAgICAgIyDlt7Llhrvnu5PvvIzku4Dk
+        uYjpg73kuI3lgZrvvIzkuZ/kuI3orqHmlbAKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAg
+        ICAgICAgICAgICA7OwogICAgICAgIGVzYWMKCiAgICAgICAgIyDliLDov5nor7TmmI7vvJrlnKjl
+        kI3ljZXph4zvvIzkvYbnjrDlnKjmmK/lkK/nlKjnirbmgIEgPSDooqvop6PlhrvkuoYKICAgICAg
+        ICBDRj0iJENPVU5URElSLyRhcHAiCiAgICAgICAgTj0kKGNhdCAiJENGIiAyPi9kZXYvbnVsbCkK
+        ICAgICAgICBbIC16ICIkTiIgXSAmJiBOPTAKICAgICAgICBOPSQoKE4gKyAxKSkKICAgICAgICBl
+        Y2hvICIkTiIgPiAiJENGIiAyPi9kZXYvbnVsbAoKICAgICAgICBsb2dsaW5lICJ1bmZyb3plbiAk
+        YXBwICgkTi8kTUFYX0JSRUFLKSIKCiAgICAgICAgIyDlhYjmraLooYAKICAgICAgICBhbSBmb3Jj
+        ZS1zdG9wICIkYXBwIiA+L2Rldi9udWxsIDI+JjEKCiAgICAgICAgaWYgWyAiJE4iIC1ndCAiJE1B
+        WF9CUkVBSyIgXTsgdGhlbgogICAgICAgICAgICBsb2dsaW5lICIgIGxpbWl0IGV4Y2VlZGVkIC0+
+        IHJlcXVlc3QgZm9yY2UgdW5pbnN0YWxsIgogICAgICAgICAgICBhbSBicm9hZGNhc3QgXAogICAg
+        ICAgICAgICAgICAgLWEgbWlvLmxvY2sua2lsbC5jb3JlLnF1YXJhbnRpbmUuUkVMRUFTRV9MSU1J
+        VCBcCiAgICAgICAgICAgICAgICAtcCAiJFBLRyIgXAogICAgICAgICAgICAgICAgLS1lcyBwa2cg
+        IiRhcHAiIFwKICAgICAgICAgICAgICAgIC0tZWkgY291bnQgIiROIiBcCiAgICAgICAgICAgICAg
+        ICA+L2Rldi9udWxsIDI+JjEKICAgICAgICAgICAgIyDlub/mkq3kuYvlkI7ku43nhLblhYjlhrvk
+        vY/vvIznrYkgQXBwIOWIoOmZpAogICAgICAgICAgICBwbSBkaXNhYmxlLXVzZXIgLS11c2VyIDAg
+        IiRhcHAiID4vZGV2L251bGwgMj4mMQogICAgICAgIGVsc2UKICAgICAgICAgICAgcG0gZGlzYWJs
+        ZS11c2VyIC0tdXNlciAwICIkYXBwIiA+L2Rldi9udWxsIDI+JjEKICAgICAgICAgICAgYW0gYnJv
+        YWRjYXN0IFwKICAgICAgICAgICAgICAgIC1hIG1pby5sb2NrLmtpbGwuY29yZS5xdWFyYW50aW5l
+        LlJFRlJFRVpFIFwKICAgICAgICAgICAgICAgIC1wICIkUEtHIiBcCiAgICAgICAgICAgICAgICAt
+        LWVzIHBrZyAiJGFwcCIgXAogICAgICAgICAgICAgICAgLS1laSBjb3VudCAiJE4iIFwKICAgICAg
+        ICAgICAgICAgID4vZGV2L251bGwgMj4mMQogICAgICAgICAgICBsb2dsaW5lICIgIHJlZnJvemVu
+        IgogICAgICAgIGZpCiAgICBkb25lIDwgIiRMSVNUIgoKICAgIHNsZWVwIDEKZG9uZQoKcm0gLWYg
+        IiRMT0NLIiAyPi9kZXYvbnVsbApsb2dsaW5lICJxdWFyYW50aW5lIHY2IGV4aXQiCnJtIC1mICIk
+        UElERklMRSIgMj4vZGV2L251bGwKZXhpdCAwCg==
+        """
+
+    fun raw(): String = String(
+        Base64.decode(DATA.replace("\n", "").replace(" ", ""), Base64.NO_WRAP),
+        Charsets.UTF_8
+    )
+}

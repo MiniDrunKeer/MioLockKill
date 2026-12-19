@@ -1,0 +1,20 @@
+{
+  "allFiles": [
+    {
+      "file": "/storage/emulated/0/AideProjects/MioLockKill/app/build.gradle",
+      "selection": {
+        "end": {
+          "column": 23,
+          "index": 501,
+          "line": 18
+        },
+        "start": {
+          "column": 23,
+          "index": 501,
+          "line": 18
+        }
+      }
+    }
+  ],
+  "selectedFile": "/storage/emulated/0/AideProjects/MioLockKill/app/build.gradle"
+}

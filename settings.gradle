@@ -1,0 +1,112 @@
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/repository/google/' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin/' }
+        maven { url "https://jitpack.io" }
+        mavenLocal()
+    }
+    plugins {
+        id("com.android.application") version "8.10.0"
+        id("com.android.library") version "8.10.0"
+        id("dev.rikka.tools.refine") version "4.4.0"
+        id("dev.rikka.tools.autoresconfig") version "1.2.2"
+        id("dev.rikka.tools.materialthemebuilder") version "1.5.1"
+        id("org.jetbrains.kotlin.plugin.compose") version "2.4.20-Beta2"
+        id("org.jetbrains.kotlin.plugin.serialization") version "2.4.20-Beta2"
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+        maven {
+            url = uri("https://maven.pkg.jetbrains.space/public/p/compose/dev")
+            content {
+                includeGroupByRegex("org\\.jetbrains\\.kotlin.*")
+                includeGroupByRegex("org\\.jetbrains\\.compose.*")
+            }
+        }
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/repository/google/' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin/' }
+        maven { url "https://jitpack.io" }
+        mavenLocal()
+    }
+    versionCatalogs {
+        libs {
+            version('hidden-api', '4.4.0')
+            library('hidden-compat', 'dev.rikka.hidden', 'compat').versionRef('hidden-api')
+            library('hidden-stub', 'dev.rikka.hidden', 'stub').versionRef('hidden-api')
+
+            version('refine', '4.4.0')
+            library('refine-runtime', 'dev.rikka.tools.refine', 'runtime').versionRef('refine')
+            library('refine-annotation', 'dev.rikka.tools.refine', 'annotation').versionRef('refine')
+            library('refine-annotation-processor', 'dev.rikka.tools.refine', 'annotation-processor').versionRef('refine')
+        }
+
+        apiLibs {
+            from files("stellar/api/api.versions.toml")
+        }
+        serverLibs {
+            from files("stellar/server/server.versions.toml")
+        }
+    }
+}
+
+gradle.beforeProject { project ->
+    project.plugins.withId('com.android.application') {
+        project.android { ndkVersion "30.0.15729638" }
+    }
+    project.plugins.withId('com.android.library') {
+        project.android { ndkVersion "30.0.15729638" }
+    }
+}
+
+rootProject.name = "MioLockKill"
+
+include ':app'
+
+include ':aidl'
+project(':aidl').projectDir = file('stellar/aidl')
+
+include ':api'
+project(':api').projectDir = file('stellar/api')
+
+include ':provider'
+project(':provider').projectDir = file('stellar/provider')
+
+include ':server'
+project(':server').projectDir = file('stellar/server')
+
+include ':shared'
+project(':shared').projectDir = file('stellar/shared')
+
+include ':userservice'
+project(':userservice').projectDir = file('stellar/userservice')
+
+include ':shizuku-aidl'
+project(':shizuku-aidl').projectDir = file('stellar/shizuku-aidl')
+
+include ':shizuku-api'
+project(':shizuku-api').projectDir = file('stellar/shizuku-api')
+include ':randomizer'
+include ':randomizer-demo'
+
+
+// miozhi 未随本仓库开源：目录存在才 include，避免 clone 后构建报错
+if (file('miozhi').exists()) {
+    include ':miozhi'
+}

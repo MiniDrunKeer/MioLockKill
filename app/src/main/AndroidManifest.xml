@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk
+        tools:overrideLibrary="top.yukonga.miuix.kmp.blur, top.yukonga.miuix.kmp.ui, top.yukonga.miuix.kmp.icons, top.yukonga.miuix.kmp.squircle, top.yukonga.miuix.kmp.preference, top.yukonga.miuix.kmp.core, top.yukonga.miuix.kmp.shader" />
+
+    <!-- ==================== 基础权限 ==================== -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    
+    <!-- 设备管理员权限声明（激活设备所有者后由系统 DevicePolicyManager 使用） -->
+    <uses-permission android:name="android.permission.MANAGE_DEVICE_ADMINS" tools:ignore="ProtectedPermissions" />
+
+    <!-- 本应用不再对外提供权限接口：Dhizuku API 的签名权限声明已移除。
+         设备管理能力仅通过系统 DevicePolicyManager 在本应用内部使用。 -->
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
+    </queries>
+
+    <application
+        android:name="mio.lock.kill.MyApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/icon"
+        android:label="MioLockKill"
+        android:requestLegacyExternalStorage="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MioLockKill"
+        tools:targetApi="37">
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="remove" />
+
+        <!-- ==================== Activities ==================== -->
+        <!-- 主 Activity 不再自己声明 LAUNCHER，改由下面的 activity-alias 提供，
+             以便运行期切换桌面图标（同时只能启用一个 alias） -->
+        <activity android:name="mio.lock.kill.MainActivity" android:exported="true">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- ===== 桌面图标切换（四种图标各一个 alias，默认只启用 icon） ===== -->
+        <activity-alias
+            android:name="mio.lock.kill.icon.IconDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/icon"
+            android:label="MioLockKill"
+            android:targetActivity="mio.lock.kill.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="mio.lock.kill.icon.IconUltra"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ultra"
+            android:label="MioLockKill"
+            android:targetActivity="mio.lock.kill.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="mio.lock.kill.icon.IconZakko"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/zakko"
+            android:label="MioLockKill"
+            android:targetActivity="mio.lock.kill.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="mio.lock.kill.icon.IconOld"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/old"
+            android:label="MioLockKill"
+            android:targetActivity="mio.lock.kill.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity android:name="mio.lock.kill.FirstAidActivity" android:exported="true" android:excludeFromRecents="true" android:noHistory="true"/>
+        <activity android:name="mio.lock.kill.ShizukuUI.manager.ShizukuManageActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.AppSelectorActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.md3.page.appmanage.AppManageActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.md3.page.aianalyze.AiAppPickerActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.md3.page.backup.BackupActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.miuix.page.aianalyze.MiuixAiAppPickerActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.miuix.page.aianalyze.MiuixAiAnalyzeActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.miuix.page.aianalyze.MiuixAiAnalyzeHubActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.miuix.page.aianalyze.MiuixAiHistoryDetailActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.md3.page.aianalyze.AiAnalyzeHubActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.md3.page.aianalyze.AiHistoryDetailActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ui.md3.page.aianalyze.AiAnalyzeActivity" android:exported="false" />
+
+        <activity android:name="mio.lock.kill.ShizukuUI.AdbLaunchActivity" android:exported="false" />
+        <activity android:name="mio.lock.kill.ShizukuUI.WirelessDebugActivity" android:exported="false" />
+
+        <!-- hijack 的权限弹窗 -->
+        <activity
+            android:name="dev.stellar.hijack.AuthDialogActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MioLockKill.AuthDialog">
+            <intent-filter>
+                <action android:name="${applicationId}.intent.action.REQUEST_PERMISSION" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- ★ hijack 的命令拦截弹窗 -->
+        <activity
+            android:name="dev.stellar.hijack.CommandGuardActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MioLockKill.AuthDialog" />
+
+        <activity android:name="dev.stellar.hijack.MainActivity" android:exported="false" />
+        <activity android:name="dev.stellar.hijack.AuthListActivity" android:exported="false" />
+        <activity android:name="dev.stellar.hijack.PairingGuideActivity" android:exported="false" />
+<activity 
+    android:name=".DeviceOwnerActivity" 
+    android:exported="false" 
+    android:theme="@style/Theme.MioLockKill" />
+        <!-- 救援 Activity -->
+        <activity
+            android:name="mio.lock.kill.ui.md3.page.rescue.RescueAlertActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
+
+        <!-- ==================== Services ==================== -->
+        <service
+            android:name="mio.lock.kill.MyAccessibilityService"
+            android:exported="false"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <service android:name="mio.lock.kill.KeepAliveService" android:enabled="true" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="keep_alive_protection" />
+        </service>
+        <service android:name="mio.lock.kill.core.keepalive.KeepAliveForegroundService" android:enabled="true" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="keep_alive_foreground" />
+        </service>
+        <service android:name="mio.lock.kill.core.autodetect.AutoDetectService" android:enabled="true" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="auto_detect" />
+        </service>
+        <service android:name="mio.lock.kill.ShellService" android:exported="false" />
+
+        <service android:name="mio.lock.kill.core.safemode.FakeSafeModeService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="fake_safe_mode" />
+        </service>
+        <service android:name="mio.lock.kill.core.scan.ScanService" android:enabled="true" android:exported="false" android:foregroundServiceType="dataSync" />
+
+        <!-- ==================== Receivers ==================== -->
+        <receiver android:name="mio.lock.kill.core.keepalive.KeepAliveDaemonReceiver" android:exported="false" android:enabled="true">
+            <intent-filter>
+                <action android:name="mio.lock.kill.RESTART_KEEPALIVE" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name="mio.lock.kill.core.keepalive.BlockEffectReceiver" android:exported="false" android:enabled="true">
+            <intent-filter>
+                <action android:name="mio.lock.kill.BLOCK_EFFECT" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name="mio.lock.kill.core.safemode.FakeSafeModeToggleReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="mio.lock.kill.TOGGLE_SAFE_MODE" />
+            </intent-filter>
+        </receiver>
+
+
+        <receiver android:name="mio.lock.kill.core.scan.AppChangeReceiver" android:exported="true" android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="mio.lock.kill.ShizukuUI.pairing.PairingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="mio.lock.kill.pairing.ACTION_REPLY" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="dev.stellar.hijack.PairingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="dev.stellar.hijack.action.PAIRING_REPLY" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 设备管理员组件：本应用自有实现，只使用系统 DevicePolicyManager，
+             不继承任何第三方权限框架的接口 -->
+        <receiver
+            android:name="mio.lock.kill.admin.DaReceiver"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_receiver" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ==================== Providers ==================== -->
+        <provider
+            android:name="mio.lock.kill.MyFileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- ★ 去掉了 android:permission="INTERACT_ACROSS_USERS_FULL"：
+             那是 signature|privileged 级系统权限，server 进程（uid 2000 shell）
+             不持有，导致 getContentProviderExternal 返回的
+             ContentProviderHolder.provider 为 null，Binder 永远送不进 App。
+             provider 内部已有 isTrustedBinderSender() 校验调用方，不依赖该权限保护。 -->
+        <provider
+            android:name="dev.stellar.hijack.ManagerProvider"
+            android:authorities="${applicationId}.stellar"
+            android:exported="true"
+            android:multiprocess="false" />
+
+        <meta-data android:name="roro.stellar.permissions" android:value="stellar" />
+
+        <!-- ==================== 防护（v6） ==================== -->
+        <receiver
+            android:name="mio.lock.kill.core.protect.ProtectEventReceiver"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="mio.lock.kill.core.guard.GUARD_SUSPECT" />
+                <action android:name="mio.lock.kill.core.quarantine.REFREEZE" />
+                <action android:name="mio.lock.kill.core.quarantine.RELEASE_LIMIT" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="mio.lock.kill.core.protect.RescueTriggerReceiver"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="mio.lock.kill.RESCUE_TRIGGER" />
+            </intent-filter>
+        </receiver>
+        <!--
+          静默解冻专用：不产生任何 Window 的组件。
+          脚本用 am broadcast -a mio.lock.kill.SILENT_WAKE -p mio.lock.kill 唤醒。
+        -->
+        <receiver
+            android:name="mio.lock.kill.core.protect.SilentWakeReceiver"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="mio.lock.kill.SILENT_WAKE" />
+            </intent-filter>
+        </receiver>
+
+
+    </application>
+
+</manifest>

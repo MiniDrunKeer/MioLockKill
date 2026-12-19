@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'mio.lock.kill.randomizer'
+
+    // 主项目用 android-37.2，这里对齐，否则 AAR 元数据校验会拦
+    compileSdkVersion "android-37.2"
+
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+
+    // 离线环境没有 lint 工具 关掉避免编译失败
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+        // 离线环境解析不到 desktop 变体（material-icons-extended-desktop 等），
+        // lintVital 会把 release 打包直接拦死，这里一并关掉。
+        checkDependencies false
+    }
+}
+
+// 依赖版本跟 app 保持一致 复用同一份 gradle 缓存
+configurations.configureEach {
+    resolutionStrategy {
+        force 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0'
+        force 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
+        force 'androidx.lifecycle:lifecycle-runtime:2.11.0'
+        force 'androidx.lifecycle:lifecycle-common:2.11.0'
+        force 'androidx.lifecycle:lifecycle-viewmodel:2.11.0'
+        force 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0'
+        force 'androidx.lifecycle:lifecycle-livedata-core:2.11.0'
+        force 'androidx.lifecycle:lifecycle-process:2.11.0'
+        force 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
+        force 'androidx.lifecycle:lifecycle-common-java8:2.11.0'
+        force 'androidx.core:core-ktx:1.18.0'
+        force 'androidx.core:core:1.18.0'
+        force 'androidx.savedstate:savedstate:1.5.0'
+        force 'androidx.savedstate:savedstate-compose:1.5.0'
+        force 'androidx.savedstate:savedstate-ktx:1.5.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.compose.material3:material3:1.5.0-alpha25'
+    implementation 'androidx.compose.ui:ui:1.10.0'
+    implementation 'androidx.compose.ui:ui-graphics:1.10.0'
+    implementation 'androidx.compose.foundation:foundation:1.10.0'
+    implementation 'androidx.compose.runtime:runtime:1.10.0'
+    // 不要 material-icons-extended：本模块一个图标都没用，
+    // 引进来会把几千个图标塞进 aar（并最终进 APK）。
+    implementation 'androidx.activity:activity-compose:1.9.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
+
+    // APK 解析与签名
+    implementation 'io.github.reandroid:ARSCLib:1.4.0'
+    implementation 'com.android.tools.build:apksig:9.2.1'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.86'
+    implementation 'org.bouncycastle:bcpkix-jdk18on:1.86'
+}
+

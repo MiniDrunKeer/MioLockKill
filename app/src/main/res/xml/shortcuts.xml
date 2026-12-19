@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="first_aid"
+        android:enabled="true"
+        android:icon="@drawable/zakko"
+        android:shortcutShortLabel="@string/shortcut_first_aid_short"
+        android:shortcutLongLabel="@string/shortcut_first_aid_long">
+        <intent
+            android:action="mio.lock.kill.action.FIRST_AID"
+            android:targetPackage="mio.lock.kill"
+            android:targetClass="mio.lock.kill.FirstAidActivity" />
+    </shortcut>
+
+</shortcuts>
