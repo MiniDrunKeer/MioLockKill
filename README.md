@@ -28,7 +28,7 @@
 - [目录结构](#目录结构)
 - [构建](#构建)
 - [许可](#许可)
-- [已知问题](#已知问题)
+- [注意](#注意)
 - [鸣谢](#鸣谢)
 
 ## 功能
@@ -51,15 +51,13 @@ app/               主应用（mio.lock.kill）
 randomizer/        包名随机化 / 重签名
 randomizer-demo/   随机化示例
 stellar/           Stellar 特权框架
-miozhi/            澪栀（另一个独立应用 mio.lock.zhi）
 LICENSES/          许可证全文
 NOTICE.md          第三方组件与修改声明
 icon.png           项目图标
 ```
 
-> ⚠️ `miozhi/` **不随本仓库开源**（见 `.gitignore`）。
-> `stellar/server/.../service/process/` 含游龙 AGPL 代码，
-> 相关文件清单与修改说明见 [NOTICE.md](NOTICE.md)。
+`stellar/server/.../service/process/` 含游龙 AGPL 代码，相关文件清单与修改说明见 [NOTICE.md](NOTICE.md)。
+
 
 ## 构建
 
@@ -84,7 +82,7 @@ icon.png           项目图标
 
 产物：`app/build/outputs/apk/<buildType>/`
 
-> 发布签名使用 `app/Mio1314520.p12`，如不需要可自行替换。
+> 签名说明：仓库不包含签名文件。CI 通过 `KEYSTORE_PATH`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD` 四个环境变量读取 keystore；本地构建时若未设置，则回退读取 `app/Mio1314520.p12`。
 
 ## 许可
 
@@ -97,21 +95,11 @@ icon.png           项目图标
 | MioKPM | GPL-3.0 | 内核防格机模块，源码 <https://github.com/MiniDrunKeer/MioKPM> |
 | AndroidAppProcess | LGPL-3.0 | 以未修改的源文件形式内置 |
 
-**已移除**：Dhizuku（GPL-3.0）的全部服务端、Provider、权限请求 Activity、DaemonService 与官方源码，
-以及 InstallerX Revived 的 GPL-3.0-only 界面组件 `FloatingBottomBar`、`DragGestureInspector`。
-底部悬浮栏已改为本项目自研的 `MiuixFloatingBottomBar`。
-
-> 注：`ui/miuix/liquid/` 下仍有同名文件 `DampedDragAnimation.kt`、`InteractiveHighlight.kt`，
-> 但它们改编自 `Kyant0/AndroidLiquidGlass`（Apache-2.0），不是 InstallerX 的 GPL 代码。
-
 详细说明见 [NOTICE.md](NOTICE.md)。
 
-## 已知问题
+## 注意
 
-- `miozhi/`（澪栀，另一个独立应用）未随本仓库开源。`app` 模块不依赖它，
-  仅 `settings.gradle` 中保留了 `include ':miozhi'` 一行；
-  如不需要可自行删除该行及 `miozhi/` 目录。
-- 涉及游龙代码的部分按 AGPL-3.0 授权，详见 [NOTICE.md](NOTICE.md)。
+- 涉及游龙代码的部分按 AGPL-3.0 授权，详见 [NOTICE.md](NOTICE.md)
 
 ## 鸣谢
 

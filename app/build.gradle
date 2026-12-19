@@ -70,16 +70,40 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("Mio1314520.p12")
-            storePassword "Mio1314520"
-            keyAlias "mio1314520"
-            keyPassword "Mio1314520"
+            // CI 用：从环境变量 / 仓库 secret 读
+            def ksPath = System.getenv("KEYSTORE_PATH")
+            def ksPass = System.getenv("KEYSTORE_PASSWORD")
+            def ksAlias = System.getenv("KEY_ALIAS")
+            def kPass = System.getenv("KEY_PASSWORD")
+            if (ksPath && file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword kPass
+            } else {
+                // 本地构建回退（签名文件不随仓库公开）
+                storeFile file("Mio1314520.p12")
+                storePassword "Mio1314520"
+                keyAlias "mio1314520"
+                keyPassword "Mio1314520"
+            }
         }
         debug {
-            storeFile file("Mio1314520.p12")
-            storePassword "Mio1314520"
-            keyAlias "mio1314520"
-            keyPassword "Mio1314520"
+            def ksPath = System.getenv("KEYSTORE_PATH")
+            def ksPass = System.getenv("KEYSTORE_PASSWORD")
+            def ksAlias = System.getenv("KEY_ALIAS")
+            def kPass = System.getenv("KEY_PASSWORD")
+            if (ksPath && file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword kPass
+            } else {
+                storeFile file("Mio1314520.p12")
+                storePassword "Mio1314520"
+                keyAlias "mio1314520"
+                keyPassword "Mio1314520"
+            }
         }
     }
 
