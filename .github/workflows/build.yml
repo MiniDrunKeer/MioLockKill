@@ -34,7 +34,7 @@ jobs:
       - name: Install SDK platform 37.2 & build-tools 37.0.0
         run: |
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+          sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" "cmake;4.1.2" "ndk;27.3.13750724"
           ls "$ANDROID_SDK_ROOT/platforms/"
 
       - name: Decode keystore
